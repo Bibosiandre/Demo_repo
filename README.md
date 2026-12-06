@@ -111,3 +111,197 @@ The system periodically scans network directories, copies only new or modified f
   
 🛠️ Стек технологий и архитектура/Technology Stack and Architecture</h3> <details> <summary>💾 <b>Резервное копирование и контроль данных</b></summary> <ul> <li><b>Основная логика:</b> PowerShell</li> <li><b>Копирование и сравнение:</b> Robocopy</li> <li><b>Проверка целостности:</b> SHA-256</li> <li><b>Тип резервного копирования:</b> Incremental backup + periodic Full Audit</li> </ul> </details> <details> <summary>🌐 <b>Сетевая архитектура</b></summary> <ul> <li><b>Протокол:</b> SMB</li> <li><b>Доступ к NAS:</b> UNC paths</li> <li><b>Сетевые учётные данные:</b> Windows Credential Manager</li> <li><b>Обработка ошибок:</b> Retry-механизмы и контроль доступности NAS</li> </ul> </details> <details> <summary>⚙️ <b>Автоматизация и отказоустойчивость</b></summary> <ul> <li><b>Планировщик:</b> Windows Task Scheduler</li> <li><b>Incremental Backup:</b> автоматический запуск по расписанию</li> <li><b>Full Audit:</b> автоматический полный аудит раз в два месяца</li> <li><b>Watchdog:</b> контроль зависших и аварийно завершённых процессов</li> <li><b>Concurrency Control:</b> межпроцессные lock-механизмы</li> <li><b>Recovery:</b> автоматическое восстановление состояния после сетевых ошибок и аварийного завершения процессов</li> </ul> </details> <details> <summary>💻 <b>Веб-интерфейс и мониторинг</b></summary> <ul> <li><b>Веб-сервер:</b> IIS Static Content</li> <li><b>Интерфейс:</b> HTML, CSS, Vanilla JavaScript</li> <li><b>Хранение состояния:</b> JSON</li> <li><b>Мониторинг:</b> состояние резервного копирования, история запусков, последние изменения, ошибки и Full Audit progress</li> <li><b>Авторизация:</b> IIS Authentication / Windows users</li> </ul> </details> <details> <summary>📝 <b>Логи и служебные данные</b></summary> <ul> <li><b>Логи:</b> локальные текстовые журналы</li> <li><b>История:</b> JSON-файлы состояния и истории запусков</li> <li><b>Очистка:</b> автоматическое удаление устаревших логов</li> <li><b>Диагностика:</b> отдельные диагностические данные для Robocopy, Full Audit и Watchdog</li> </ul> </details> <details> <summary>🖥️ <b>Окружение</b></summary> <ul> <li><b>ОС:</b> Windows Server 2022</li> <li><b>Хранилище источника:</b> NAS / SMB shares</li> <li><b>Локальное хранилище:</b> NTFS-диски Windows Server</li> <li><b>Дополнительные сервисы:</b> не требуется отдельная БД, Docker, Node.js, Python или ASP.NET backend</li> </ul> </details>
 
+
+# UNIVERSAL_IP_CAMERA_VIEWER
+
+Universal IP Camera Viewer — это универсальное Windows-приложение для просмотра и диагностики IP-камер различных производителей без использования VLC, специализированного ПО производителей и устаревших браузерных плагинов.
+
+Программа позволяет подключиться к камере по IP-адресу, автоматически определить доступные видеопотоки, выполнить авторизацию и вывести изображение. Поддерживается работа как с современными, так и с устаревшими камерами, использующими стандартные сетевые протоколы.
+
+Основной приоритет — **ActiveCam, TRASSIR, Hikvision, HiWatch и AXIS**, однако архитектура предусматривает подключение камер других производителей. Приложение ориентировано на системных администраторов, инженеров и специалистов по обслуживанию систем видеонаблюдения на промышленных предприятиях.
+
+<details>
+<summary><b>Основные возможности программы</b></summary>
+<ul>
+<li><b>Автоматическое подключение:</b> Поиск доступных видеопотоков по IP-адресу камеры без необходимости заранее знать производителя, модель или URL потока.</li>
+<li><b>Мультивендорность:</b> Поддержка стандартных протоколов и шаблонов подключения для ActiveCam, TRASSIR, Hikvision, AXIS, Dahua, Uniview, Reolink, Hanwha, Bosch, Vivotek и других производителей.</li>
+<li><b>Обнаружение потоков:</b> Автоматическая проверка RTSP, ONVIF, HTTP/HTTPS, MJPEG и JPEG, основных и дополнительных видеопотоков.</li>
+<li><b>Совместимость со старыми камерами:</b> Получение изображения напрямую через сетевые протоколы без необходимости использовать Internet Explorer, ActiveX или Adobe Flash Player.</li>
+<li><b>Современная авторизация:</b> Поддержка Basic и Digest Authentication, включая MD5 и SHA-256 для совместимости с современными прошивками Hikvision.</li>
+<li><b>Защита от блокировки:</b> Ограничение повторных попыток авторизации, остановка поиска при отказе доступа и предотвращение бесконечных переподключений с неверными учётными данными.</li>
+<li><b>Поиск по подсетям:</b> Сканирование заданного диапазона IPv4 с поддержкой CIDR и маски сети, в том числе через маршрутизируемые VLAN.</li>
+<li><b>Обнаружение ONVIF:</b> Автоматический поиск ONVIF-устройств в локальном сетевом сегменте через WS-Discovery.</li>
+<li><b>Каталог камер:</b> Сохранение найденных камер, IP-адресов, пользовательских названий и индивидуальных параметров подключения.</li>
+<li><b>Хранение учётных данных:</b> Возможность сохранения логина и пароля отдельной камеры с защитой через Windows DPAPI.</li>
+<li><b>Импорт и экспорт:</b> Перенос каталога камер между компьютерами через JSON с пропуском уже существующих IP-адресов и возможностью защищённого экспорта паролей.</li>
+<li><b>Просмотр видео:</b> Декодирование сетевых видеопотоков через FFmpeg/PyAV без установленного VLC.</li>
+<li><b>Работа с изображением:</b> Полноэкранный просмотр, сохранение кадров в PNG и переключение между доступными потоками.</li>
+<li><b>Веб-интерфейс:</b> Открытие страницы управления камерой во внешнем браузере.</li>
+<li><b>Отказоустойчивость:</b> Контроль сетевых ошибок, тайм-аутов, состояния потоков и завершения рабочих потоков приложения.</li>
+<li><b>Диагностика:</b> Журнал обнаружения устройств, попыток подключения, ошибок авторизации и состояния видеопотоков.</li>
+<li><b>Интерфейс:</b> Графическое окно со скруглёнными элементами, тёмной и светлой темами, скрываемыми дополнительными настройками и встроенной справкой.</li>
+<li><b>Автономность:</b> Возможность сборки приложения в единый Windows EXE без необходимости устанавливать Python или VLC на целевой компьютер.</li>
+</ul>
+</details>
+
+<details>
+<summary>🌐 EN</summary>
+
+Universal IP Camera Viewer is a Windows desktop application designed for viewing and diagnosing IP cameras from different manufacturers and device generations without VLC, vendor-specific software, or deprecated browser plugins.
+
+The application automatically discovers available video streams by IP address, handles camera authentication, and displays live video using FFmpeg-based decoding.
+
+Its primary focus is compatibility with **ActiveCam, TRASSIR, Hikvision, HiWatch, and AXIS**, while supporting additional camera vendors through standard network protocols.
+
+The application is intended for system administrators, network engineers, security system technicians, and industrial IT environments.
+
+<details>
+<summary><b>Application Features</b></summary>
+<ul>
+<li><b>Automatic Connection:</b> Discover available video streams using only the camera IP address without requiring the exact vendor, model, or stream URL.</li>
+<li><b>Multi-Vendor Support:</b> Common stream profiles for ActiveCam, TRASSIR, Hikvision, AXIS, Dahua, Uniview, Reolink, Hanwha, Bosch, Vivotek, and other vendors.</li>
+<li><b>Stream Discovery:</b> Automatic detection of RTSP, ONVIF, HTTP/HTTPS, MJPEG, JPEG, and primary or secondary video streams.</li>
+<li><b>Legacy Camera Compatibility:</b> Direct video access through supported network protocols without relying on Internet Explorer, ActiveX, or Adobe Flash Player.</li>
+<li><b>Authentication:</b> Basic and Digest authentication, including MD5 and SHA-256 compatibility for newer Hikvision firmware.</li>
+<li><b>Account Lockout Protection:</b> Controlled authentication attempts, immediate stopping on rejected credentials, and prevention of endless authentication retries.</li>
+<li><b>Subnet Scanning:</b> Scan custom IPv4 subnets and CIDR ranges, including reachable cameras in routed VLANs.</li>
+<li><b>ONVIF Discovery:</b> Local network camera discovery using WS-Discovery.</li>
+<li><b>Camera Catalog:</b> Save camera IP addresses, custom names, authentication settings, and connection parameters.</li>
+<li><b>Secure Credentials:</b> Optional per-camera credential storage protected with Windows DPAPI.</li>
+<li><b>Import and Export:</b> JSON-based camera catalog transfer with IP duplicate detection and optional encrypted credential export.</li>
+<li><b>Video Playback:</b> FFmpeg/PyAV-based video decoding without an external VLC installation.</li>
+<li><b>Image Tools:</b> Fullscreen viewing, PNG snapshots, and selection of discovered video streams.</li>
+<li><b>Web Access:</b> Open camera configuration pages using the system web browser.</li>
+<li><b>Fault Tolerance:</b> Network timeout handling, connection state management, and controlled background worker shutdown.</li>
+<li><b>Diagnostics:</b> Connection logs, authentication errors, stream discovery results, and video playback status.</li>
+<li><b>Desktop UI:</b> Rounded interface elements, dark/light themes, collapsible advanced settings, and integrated help.</li>
+<li><b>Standalone Deployment:</b> Build a single Windows EXE with bundled Python and multimedia dependencies.</li>
+</ul>
+</details>
+</details>
+
+![](https://github.com/Bibosiandre/Univeral_IP_camera_viewer/blob/main/demo/4.JPG)
+
+<h3>🛠️ Стек технологий и архитектура / Technology Stack and Architecture</h3>
+
+<details>
+<summary>🎥 <b>Видеопотоки и декодирование</b></summary>
+<ul>
+<li><b>Основной видеодвижок:</b> FFmpeg / PyAV</li>
+<li><b>Видеопротоколы:</b> RTSP, RTP, HTTP/HTTPS, MJPEG</li>
+<li><b>Обнаружение потоков:</b> ONVIF Media Services</li>
+<li><b>Видеокодеки:</b> H.264, H.265/HEVC, MJPEG и другие кодеки, доступные в FFmpeg</li>
+<li><b>Транспорт:</b> RTSP over TCP / UDP, поддерживаемые варианты HTTP-туннелирования</li>
+<li><b>Обработка изображения:</b> QImage, QPixmap</li>
+<li><b>Зависимости:</b> Не требуется внешний VLC</li>
+</ul>
+</details>
+
+<details>
+<summary>🌐 <b>Сетевая архитектура</b></summary>
+<ul>
+<li><b>Основная логика:</b> Python 3.12</li>
+<li><b>Сетевые библиотеки:</b> Socket, Requests</li>
+<li><b>Обнаружение камер:</b> ONVIF, WS-Discovery</li>
+<li><b>Обмен данными:</b> SOAP/XML, HTTP/HTTPS, RTSP</li>
+<li><b>Сканирование сети:</b> IPv4, CIDR, проверка доступных портов</li>
+<li><b>Работа с VLAN:</b> Подключение к доступным маршрутизируемым подсетям</li>
+<li><b>Альтернативные подключения:</b> Проверка типовых портов и URL видеопотоков разных производителей</li>
+<li><b>Обработка ошибок:</b> Тайм-ауты, контролируемые повторные попытки, диагностика недоступных устройств</li>
+</ul>
+</details>
+
+<details>
+<summary>🔐 <b>Авторизация и безопасность</b></summary>
+<ul>
+<li><b>Методы авторизации:</b> HTTP Basic, Digest MD5/SHA-256, RTSP Digest</li>
+<li><b>Запрос учётных данных:</b> Отдельное диалоговое окно при необходимости авторизации</li>
+<li><b>Хранение паролей:</b> Windows DPAPI</li>
+<li><b>Экспорт учётных данных:</b> AES-256-GCM</li>
+<li><b>Формирование ключей:</b> PBKDF2-SHA256</li>
+<li><b>Защита Hikvision:</b> Ограничение неудачных попыток входа и остановка повторных подключений при ошибках авторизации</li>
+<li><b>Изоляция данных:</b> Индивидуальные учётные данные для каждой сохранённой камеры</li>
+<li><b>Логирование:</b> Исключение открытого вывода паролей в диагностических сообщениях</li>
+</ul>
+</details>
+
+<details>
+<summary>⚙️ <b>Автоматизация и отказоустойчивость</b></summary>
+<ul>
+<li><b>Автопоиск:</b> Поэтапная проверка типовых потоков и ONVIF-профилей</li>
+<li><b>Фоновые операции:</b> QThread, Python threading</li>
+<li><b>Network Timeout:</b> Ограничение времени ожидания сетевых запросов</li>
+<li><b>Connection Management:</b> Управление состоянием подключений и предотвращение наложения видеосессий</li>
+<li><b>Authentication Safety:</b> Прекращение повторных запросов при отклонении учётных данных</li>
+<li><b>Recovery:</b> Контролируемое восстановление соединений после сетевых ошибок</li>
+<li><b>Graceful Shutdown:</b> Завершение видеопотоков и сетевых рабочих процессов при закрытии приложения</li>
+<li><b>Diagnostics:</b> Отслеживание ошибок RTSP, ONVIF, HTTP и видеодекодирования</li>
+</ul>
+</details>
+
+<details>
+<summary>💻 <b>Графический интерфейс</b></summary>
+<ul>
+<li><b>GUI Framework:</b> PySide6 / Qt 6</li>
+<li><b>Основной экран:</b> IP-адрес, подключение, найденные видеопотоки и изображение</li>
+<li><b>Поиск по подсети:</b> Отдельная вкладка сканирования сети и обнаружения камер</li>
+<li><b>Каталог камер:</b> Список сохранённых устройств с названиями и параметрами подключения</li>
+<li><b>Авторизация:</b> Диалог ввода логина и пароля с возможностью сохранения</li>
+<li><b>Дополнительные настройки:</b> Ручной URL потока, порты, транспорт RTSP и параметры подключения</li>
+<li><b>Просмотр:</b> Видеоплеер, переключение потоков, сохранение снимков и полноэкранный режим</li>
+<li><b>Веб-интерфейс:</b> Открытие камеры через системный браузер</li>
+<li><b>Темы оформления:</b> Dark / Light</li>
+<li><b>Справка:</b> Встроенная инструкция по работе с программой</li>
+</ul>
+</details>
+
+<details>
+<summary>💾 <b>Хранение данных и импорт/экспорт</b></summary>
+<ul>
+<li><b>База данных:</b> Не используется</li>
+<li><b>Локальное хранилище:</b> JSON</li>
+<li><b>Каталог:</b> Названия камер, IP-адреса и сохранённые параметры подключения</li>
+<li><b>Сохранение паролей:</b> Шифрование с использованием Windows DPAPI</li>
+<li><b>Импорт:</b> JSON-файлы с автоматическим пропуском существующих IP-адресов</li>
+<li><b>Экспорт:</b> Передача каталога другим пользователям с возможностью шифрования учётных данных</li>
+<li><b>Изображения:</b> Сохранение отдельных кадров в формате PNG</li>
+<li><b>Диагностика:</b> Журнал событий и ошибок подключения</li>
+</ul>
+</details>
+
+<details>
+<summary>🧪 <b>Тестирование и диагностика</b></summary>
+<ul>
+<li><b>Тестовый фреймворк:</b> pytest</li>
+<li><b>Сетевые тесты:</b> Проверка обработки RTSP, HTTP и ONVIF-запросов</li>
+<li><b>Авторизация:</b> Тестирование Basic/Digest и RTSP SHA-256</li>
+<li><b>Безопасность:</b> Проверка ограничений повторных попыток авторизации</li>
+<li><b>Каталог:</b> Проверка сохранения камер, импорта JSON и обработки дубликатов</li>
+<li><b>Сканирование:</b> Проверка расчёта подсетей и обработки сетевых ответов</li>
+<li><b>Видеомодуль:</b> Проверка обработки кадров и ошибок подключения</li>
+<li><b>Диагностика:</b> Отслеживание ошибок без раскрытия учётных данных</li>
+</ul>
+</details>
+
+<details>
+<summary>🖥️ <b>Окружение и развёртывание</b></summary>
+<ul>
+<li><b>ОС:</b> Windows 10/11 x64</li>
+<li><b>Язык разработки:</b> Python 3.12</li>
+<li><b>IDE:</b> PyCharm</li>
+<li><b>Сборщик:</b> PyInstaller</li>
+<li><b>Формат приложения:</b> Standalone Windows EXE</li>
+<li><b>Оборудование:</b> IP-камеры с поддерживаемыми сетевыми потоками</li>
+<li><b>Сетевые требования:</b> IP-доступность камер и разрешённые сетевые порты</li>
+<li><b>Дополнительные сервисы:</b> Не требуется отдельная база данных, Docker, Node.js или VLC</li>
+<li><b>Локальные зависимости:</b> Python, Qt и компоненты FFmpeg/PyAV включаются при сборке EXE</li>
+</ul>
+</details>
+
+## ⚠️ Ограничения совместимости
+
+- Программа не эмулирует ActiveX и Flash, а получает изображение через доступные сетевые протоколы.
+- Камеры, использующие исключительно закрытые протоколы, могут требовать дополнительных адаптеров или SDK производителя.
+- Сканирование других VLAN требует настроенной маршрутизации и разрешённого сетевого доступа.
+- Поддержка конкретных моделей и прошивок зависит от их протоколов, способов авторизации и видеокодеков.
+- Автоматизированные тесты не заменяют проверки на физических камерах и в реальной сети предприятия.
